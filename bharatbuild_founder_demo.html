@@ -1,0 +1,665 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Noto+Sans:wght@400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --orange:#E65100;--orange-lite:#FFF3E0;--orange-mid:#FF6D00;
+    --blue:#0D47A1;--blue-lite:#E3F2FD;
+    --green:#2E7D32;--green-lite:#E8F5E9;
+    --amber:#F57F17;--amber-lite:#FFF8E1;
+    --red:#B71C1C;--red-lite:#FFEBEE;
+    --gray:#455A64;--gray-lite:#ECEFF1;
+    --text:#1A2332;--text2:#546E7A;--text3:#90A4AE;
+    --border:#E0E0E0;--surface:#FAFAFA;--white:#FFFFFF;
+    --radius:12px;--radius-sm:8px;
+    --ff:'Sora',sans-serif;
+  }
+  body{font-family:var(--ff);background:var(--surface);color:var(--text);font-size:14px;line-height:1.5}
+
+  /* ── NAV ── */
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--orange);border-bottom:1px solid rgba(0,0,0,.1);position:sticky;top:0;z-index:100}
+  .nav-logo{display:flex;align-items:center;gap:8px;color:#fff;font-size:16px;font-weight:700;letter-spacing:-.3px}
+  .nav-logo i{font-size:20px}
+  .nav-tabs{display:flex;gap:2px}
+  .nav-tab{padding:6px 12px;border-radius:6px;color:rgba(255,255,255,.75);font-size:12px;font-weight:500;cursor:pointer;border:none;background:transparent;transition:all .15s}
+  .nav-tab.active,.nav-tab:hover{background:rgba(255,255,255,.2);color:#fff}
+
+  /* ── SCREENS ── */
+  .screen{display:none;padding:16px;min-height:400px}
+  .screen.active{display:block}
+
+  /* ── SITE LIST ── */
+  .screen-title{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);margin-bottom:12px}
+  .site-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px}
+  .site-card:hover{border-color:var(--orange);box-shadow:0 2px 8px rgba(230,81,0,.1);transform:translateY(-1px)}
+  .site-icon{width:40px;height:40px;border-radius:10px;background:var(--orange-lite);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .site-icon i{color:var(--orange);font-size:20px}
+  .site-info{flex:1;min-width:0}
+  .site-name{font-weight:600;font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .site-addr{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .site-meta{display:flex;align-items:center;gap:6px;margin-top:6px}
+  .stage-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600}
+  .stage-putty{background:#FFF3E0;color:#BF360C}
+  .stage-brickwork{background:#FBE9E7;color:#BF360C}
+  .stage-plastering{background:#F3E5F5;color:#6A1B9A}
+  .stage-electrical{background:#E3F2FD;color:#0D47A1}
+  .stage-foundation{background:#E8F5E9;color:#1B5E20}
+  .site-arrow{color:var(--text3);font-size:18px}
+  .fab{position:fixed;bottom:24px;right:24px;width:52px;height:52px;background:var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 16px rgba(230,81,0,.4);transition:transform .15s;border:none;color:#fff;font-size:24px;z-index:50}
+  .fab:hover{transform:scale(1.08)}
+  .summary-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+  .summary-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;text-align:center}
+  .summary-num{font-size:22px;font-weight:700;color:var(--orange)}
+  .summary-lbl{font-size:11px;color:var(--text2);margin-top:2px}
+
+  /* ── TIMELINE ── */
+  .tl-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .back-btn{width:32px;height:32px;border-radius:8px;background:var(--gray-lite);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;flex-shrink:0}
+  .back-btn i{color:var(--gray);font-size:18px}
+  .tl-site-name{font-size:16px;font-weight:700;color:var(--text)}
+  .tl-site-addr{font-size:11px;color:var(--text3)}
+  .stage-bar{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;overflow-x:auto}
+  .stage-track{display:flex;align-items:center;gap:0;min-width:500px}
+  .stage-step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative}
+  .stage-step:not(:last-child)::after{content:'';position:absolute;top:11px;left:50%;width:100%;height:2px;background:var(--border);z-index:0}
+  .stage-step.done::after{background:var(--green)}
+  .stage-step.active::after{background:linear-gradient(90deg,var(--orange),var(--border))}
+  .stage-dot{width:22px;height:22px;border-radius:50%;background:var(--border);position:relative;z-index:1;display:flex;align-items:center;justify-content:center}
+  .stage-dot i{font-size:11px;color:#fff}
+  .stage-step.done .stage-dot{background:var(--green)}
+  .stage-step.active .stage-dot{background:var(--orange);box-shadow:0 0 0 4px rgba(230,81,0,.2)}
+  .stage-label{font-size:9px;color:var(--text3);margin-top:4px;text-align:center;white-space:nowrap;max-width:52px;overflow:hidden;text-overflow:ellipsis}
+  .stage-step.active .stage-label{color:var(--orange);font-weight:600}
+  .stage-step.done .stage-label{color:var(--green)}
+
+  .update-item{display:flex;gap:10px;margin-bottom:14px}
+  .avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:2px}
+  .av-super{background:#E3F2FD;color:#0D47A1}
+  .av-owner{background:#FFF3E0;color:#E65100}
+  .update-bubble{flex:1;background:var(--white);border:1px solid var(--border);border-radius:0 var(--radius) var(--radius) var(--radius);padding:10px 12px}
+  .update-meta{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .update-who{font-size:12px;font-weight:600;color:var(--text)}
+  .update-time{font-size:11px;color:var(--text3)}
+  .update-text{font-size:13px;color:var(--text);line-height:1.55}
+  .update-img{width:100%;border-radius:8px;margin-top:8px;object-fit:cover;max-height:180px;background:var(--gray-lite);display:block}
+  .stage-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;background:var(--orange-lite);color:var(--orange);font-size:12px;font-weight:600;border:1px dashed var(--orange)}
+  .tl-actions{display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+  .action-btn{flex:1;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--white);color:var(--gray);font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .15s;font-family:var(--ff)}
+  .action-btn:hover{border-color:var(--orange);color:var(--orange);background:var(--orange-lite)}
+  .action-btn i{font-size:18px}
+
+  /* ── VENDOR VIEW ── */
+  .vendor-hero{background:linear-gradient(135deg,#0D47A1 0%,#1565C0 100%);border-radius:var(--radius);padding:16px;margin-bottom:14px;color:#fff}
+  .vendor-hero-title{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;opacity:.7;margin-bottom:4px}
+  .vendor-hero-num{font-size:32px;font-weight:700}
+  .vendor-hero-sub{font-size:13px;opacity:.8;margin-top:2px}
+  .vendor-site-row{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+  .ready-badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
+  .ready-yes{background:var(--green-lite);color:var(--green)}
+  .ready-no{background:var(--gray-lite);color:var(--gray)}
+  .ready-soon{background:var(--amber-lite);color:var(--amber)}
+
+  /* ── FEEDBACK ── */
+  .q-block{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+  .q-num{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--orange);margin-bottom:4px}
+  .q-text{font-size:14px;font-weight:500;color:var(--text);margin-bottom:10px}
+  .q-options{display:flex;flex-wrap:wrap;gap:6px}
+  .q-opt{padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;color:var(--text2);font-family:var(--ff)}
+  .q-opt.sel,.q-opt:hover{border-color:var(--orange);background:var(--orange-lite);color:var(--orange)}
+  .nps-row{display:flex;gap:4px;flex-wrap:wrap}
+  .nps-btn{width:36px;height:36px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--text2);font-family:var(--ff)}
+  .nps-btn.sel{border-color:var(--orange);background:var(--orange);color:#fff}
+  .nps-btn:hover{border-color:var(--orange);color:var(--orange)}
+  .save-btn{width:100%;padding:12px;background:var(--orange);color:#fff;border:none;border-radius:var(--radius);font-size:14px;font-weight:700;cursor:pointer;margin-top:8px;font-family:var(--ff);transition:opacity .15s}
+  .save-btn:hover{opacity:.9}
+  .thankyou{text-align:center;padding:32px 16px;display:none}
+  .thankyou i{font-size:48px;color:var(--green);margin-bottom:12px}
+  .thankyou h3{font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px}
+  .thankyou p{font-size:13px;color:var(--text2)}
+
+  /* ── SCRIPT SCREEN ── */
+  .script-block{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+  .script-time{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;background:var(--orange-lite);color:var(--orange);font-size:11px;font-weight:700;margin-bottom:8px}
+  .script-heading{font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px}
+  .script-line{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:4px;display:flex;gap:6px}
+  .script-say{flex-shrink:0;font-weight:600;color:var(--orange);font-size:12px;margin-top:1px}
+  .script-cue{flex-shrink:0;font-weight:600;color:var(--blue);font-size:12px;margin-top:1px}
+  .cue-box{background:var(--blue-lite);border-left:3px solid var(--blue);border-radius:0 6px 6px 0;padding:8px 10px;margin-top:6px;font-size:12px;color:#0D47A1}
+  .tip-box{background:var(--amber-lite);border-left:3px solid var(--amber);border-radius:0 6px 6px 0;padding:8px 10px;margin-top:6px;font-size:12px;color:#7F6000}
+
+  /* ── Audience tabs ── */
+  .aud-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .aud-tab{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--white);font-size:12px;font-weight:600;cursor:pointer;color:var(--text2);transition:all .15s;font-family:var(--ff)}
+  .aud-tab.active{background:var(--orange);border-color:var(--orange);color:#fff}
+  .aud-content{display:none}
+  .aud-content.active{display:block}
+</style>
+
+<h2 class="sr-only">BharatBuild Founder Demo — interactive demo app with site list, timeline, vendor view, feedback form, and demo script</h2>
+
+<div class="nav">
+  <div class="nav-logo"><i class="ti ti-building-factory" aria-hidden="true"></i> BharatBuild</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showScreen('sites')">Sites</button>
+    <button class="nav-tab" onclick="showScreen('vendor')">Vendor View</button>
+    <button class="nav-tab" onclick="showScreen('feedback')">Feedback</button>
+    <button class="nav-tab" onclick="showScreen('script')">Script</button>
+  </div>
+</div>
+
+<!-- SITES SCREEN -->
+<div class="screen active" id="screen-sites">
+  <div class="summary-row">
+    <div class="summary-card"><div class="summary-num">5</div><div class="summary-lbl">Active Sites</div></div>
+    <div class="summary-card"><div class="summary-num">22</div><div class="summary-lbl">Updates This Week</div></div>
+    <div class="summary-card"><div class="summary-num">2</div><div class="summary-lbl">Nearing Paint Stage</div></div>
+  </div>
+  <div class="screen-title">Your Construction Sites</div>
+
+  <div class="site-card" onclick="showTimeline(0)">
+    <div class="site-icon"><i class="ti ti-home" aria-hidden="true"></i></div>
+    <div class="site-info">
+      <div class="site-name">Sharma Residence</div>
+      <div class="site-addr">Plot 22, Sector 11, Zirakpur</div>
+      <div class="site-meta">
+        <span class="stage-badge stage-putty"><i class="ti ti-paint" aria-hidden="true" style="font-size:11px"></i> Putty &amp; Primer</span>
+        <span style="font-size:11px;color:var(--text3)">· 1 day ago</span>
+      </div>
+    </div>
+    <i class="ti ti-chevron-right site-arrow" aria-hidden="true"></i>
+  </div>
+
+  <div class="site-card" onclick="showTimeline(1)">
+    <div class="site-icon"><i class="ti ti-building" aria-hidden="true"></i></div>
+    <div class="site-info">
+      <div class="site-name">Verma Villa</div>
+      <div class="site-addr">B-7 Model Town, Patiala Road, Zirakpur</div>
+      <div class="site-meta">
+        <span class="stage-badge stage-brickwork"><i class="ti ti-wall" aria-hidden="true" style="font-size:11px"></i> Brickwork</span>
+        <span style="font-size:11px;color:var(--text3)">· 3 days ago</span>
+      </div>
+    </div>
+    <i class="ti ti-chevron-right site-arrow" aria-hidden="true"></i>
+  </div>
+
+  <div class="site-card" onclick="showTimeline(2)">
+    <div class="site-icon"><i class="ti ti-building-skyscraper" aria-hidden="true"></i></div>
+    <div class="site-info">
+      <div class="site-name">Singh Duplex</div>
+      <div class="site-addr">44-C DLF Colony, Chandigarh Road</div>
+      <div class="site-meta">
+        <span class="stage-badge stage-plastering"><i class="ti ti-layers" aria-hidden="true" style="font-size:11px"></i> Plastering</span>
+        <span style="font-size:11px;color:var(--text3)">· 2 days ago</span>
+      </div>
+    </div>
+    <i class="ti ti-chevron-right site-arrow" aria-hidden="true"></i>
+  </div>
+
+  <div class="site-card" onclick="showTimeline(3)">
+    <div class="site-icon"><i class="ti ti-building-store" aria-hidden="true"></i></div>
+    <div class="site-info">
+      <div class="site-name">Gupta Commercial Plaza</div>
+      <div class="site-addr">SCO 14-15, Airport Road, Mohali</div>
+      <div class="site-meta">
+        <span class="stage-badge stage-electrical"><i class="ti ti-bolt" aria-hidden="true" style="font-size:11px"></i> Electrical Concealed</span>
+        <span style="font-size:11px;color:var(--text3)">· 4 days ago</span>
+      </div>
+    </div>
+    <i class="ti ti-chevron-right site-arrow" aria-hidden="true"></i>
+  </div>
+
+  <div class="site-card" onclick="showTimeline(4)">
+    <div class="site-icon"><i class="ti ti-trees" aria-hidden="true"></i></div>
+    <div class="site-info">
+      <div class="site-name">Kaur Farmhouse</div>
+      <div class="site-addr">Village Dhakoli, Near IT Park</div>
+      <div class="site-meta">
+        <span class="stage-badge stage-foundation"><i class="ti ti-structure" aria-hidden="true" style="font-size:11px"></i> Foundation</span>
+        <span style="font-size:11px;color:var(--text3)">· 2 days ago</span>
+      </div>
+    </div>
+    <i class="ti ti-chevron-right site-arrow" aria-hidden="true"></i>
+  </div>
+
+  <button class="fab" onclick="alert('In the real app, this opens a form to add a new construction site.')" aria-label="Add new site"><i class="ti ti-plus" aria-hidden="true"></i></button>
+</div>
+
+<!-- TIMELINE SCREEN (shown when site is tapped) -->
+<div class="screen" id="screen-timeline">
+  <div class="tl-header">
+    <button class="back-btn" onclick="showScreen('sites')" aria-label="Back to sites"><i class="ti ti-arrow-left" aria-hidden="true"></i></button>
+    <div>
+      <div class="tl-site-name" id="tl-name">Sharma Residence</div>
+      <div class="tl-site-addr" id="tl-addr">Plot 22, Sector 11, Zirakpur</div>
+    </div>
+  </div>
+
+  <div class="stage-bar">
+    <div class="stage-track" id="stage-track"></div>
+  </div>
+
+  <div id="tl-updates"></div>
+
+  <div class="tl-actions">
+    <button class="action-btn" onclick="alert('Opens camera to take a site photo and post it to the timeline.')">
+      <i class="ti ti-camera" aria-hidden="true"></i> Photo
+    </button>
+    <button class="action-btn" onclick="alert('Opens a text box to post a note to the timeline.')">
+      <i class="ti ti-edit" aria-hidden="true"></i> Note
+    </button>
+    <button class="action-btn" onclick="alert('Allows updating the construction stage for this site.')">
+      <i class="ti ti-flag" aria-hidden="true"></i> Stage
+    </button>
+  </div>
+</div>
+
+<!-- VENDOR VIEW SCREEN -->
+<div class="screen" id="screen-vendor">
+  <div class="screen-title">Vendor Intelligence View</div>
+  <p style="font-size:13px;color:var(--text2);margin-bottom:14px">This is what a Paint Dealer, Electrician, or Solar Vendor sees — only the sites relevant to them, sorted by readiness.</p>
+
+  <div class="aud-tabs">
+    <button class="aud-tab active" onclick="switchAud('paint')">🎨 Paint Dealer</button>
+    <button class="aud-tab" onclick="switchAud('solar')">☀️ Solar Vendor</button>
+    <button class="aud-tab" onclick="switchAud('elec')">⚡ Electrician</button>
+    <button class="aud-tab" onclick="switchAud('arch')">📐 Architect</button>
+  </div>
+
+  <div class="aud-content active" id="aud-paint">
+    <div class="vendor-hero">
+      <div class="vendor-hero-title">Paint Dealer Dashboard · Bharat Paints Zirakpur</div>
+      <div class="vendor-hero-num">2 Sites Ready</div>
+      <div class="vendor-hero-sub">for Putty, Primer or Paint order this week</div>
+    </div>
+    <div class="vendor-site-row">
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px">Sharma Residence</div>
+        <div style="font-size:11px;color:var(--text2)">Plot 22, Sector 11 · Rajesh Sharma</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">Stage: Putty &amp; Primer · Updated 1 day ago</div>
+      </div>
+      <span class="ready-badge ready-yes">🟢 Order Now</span>
+    </div>
+    <div class="vendor-site-row">
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px">Singh Duplex</div>
+        <div style="font-size:11px;color:var(--text2)">DLF Colony · Gurpreet Singh</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">Stage: Plastering · ~2 weeks to Putty</div>
+      </div>
+      <span class="ready-badge ready-soon">🟡 Prepare Quote</span>
+    </div>
+    <div class="vendor-site-row">
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px">Verma Villa</div>
+        <div style="font-size:11px;color:var(--text2)">Model Town, Patiala Rd · Priya Verma</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">Stage: Brickwork · ~6 weeks to Putty</div>
+      </div>
+      <span class="ready-badge ready-no">⚪ Not Yet</span>
+    </div>
+    <div style="background:var(--green-lite);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--green);margin-top:4px">
+      <strong>💡 Insight:</strong> Sharma Residence supervisor said "Sir ji, primer order karo. Approx 20 litres needed." — direct lead from the timeline.
+    </div>
+  </div>
+
+  <div class="aud-content" id="aud-solar">
+    <div class="vendor-hero" style="background:linear-gradient(135deg,#E65100 0%,#FF6D00 100%)">
+      <div class="vendor-hero-title">Solar Vendor Dashboard</div>
+      <div class="vendor-hero-num">1 Site Ready</div>
+      <div class="vendor-hero-sub">for solar installation or conduit pre-wiring</div>
+    </div>
+    <div class="vendor-site-row">
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px">Gupta Commercial Plaza</div>
+        <div style="font-size:11px;color:var(--text2)">Airport Road, Mohali · Amit Gupta</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">Solar conduit pre-wiring done. Roof ready for panels.</div>
+      </div>
+      <span class="ready-badge ready-yes">🟢 Book Visit</span>
+    </div>
+    <div class="vendor-site-row">
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px">Kaur Farmhouse</div>
+        <div style="font-size:11px;color:var(--text2)">Village Dhakoli · Harpreet Kaur</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">Stage: Foundation · Roof slab ~4 months away</div>
+      </div>
+      <span class="ready-badge ready-no">⚪ Not Yet</span>
+    </div>
+    <div style="background:var(--orange-lite);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:#7F3B00;margin-top:4px">
+      <strong>💡 Insight:</strong> Gupta Commercial supervisor confirmed "3-phase supply ready, solar conduit pre-wired." No cold call needed — you already know it's ready.
+    </div>
+  </div>
+
+  <div class="aud-content" id="aud-elec">
+    <div class="vendor-hero" style="background:linear-gradient(135deg,#1565C0 0%,#0D47A1 100%)">
+      <div class="vendor-hero-title">Electrical Contractor Dashboard</div>
+      <div class="vendor-hero-num">1 Active Job</div>
+      <div class="vendor-hero-sub">your team is on-site with full photo audit trail</div>
+    </div>
+    <div class="vendor-site-row">
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px">Gupta Commercial Plaza</div>
+        <div style="font-size:11px;color:var(--text2)">Airport Road, Mohali — Your active job</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px">Conduit laying 80% done. MCB board location confirmed.</div>
+      </div>
+      <span class="ready-badge ready-yes">🟢 In Progress</span>
+    </div>
+    <div style="background:var(--blue-lite);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--blue);margin-top:4px">
+      <strong>💡 For Electricians:</strong> Every photo posted is a timestamped proof of work. No more client disputes about "when did you do X." The timeline is your job record.
+    </div>
+  </div>
+
+  <div class="aud-content" id="aud-arch">
+    <div class="vendor-hero" style="background:linear-gradient(135deg,#37474F 0%,#455A64 100%)">
+      <div class="vendor-hero-title">Architect Dashboard · Client-Facing View</div>
+      <div class="vendor-hero-num">5 Projects</div>
+      <div class="vendor-hero-sub">each with a visual audit trail for your clients</div>
+    </div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:10px;line-height:1.6">As an architect, you can share a read-only link with each homeowner. They see every update, photo, and stage change — without calling you. You look professional. They feel involved.</div>
+    <div class="vendor-site-row">
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px">Sharma Residence — Client View</div>
+        <div style="font-size:11px;color:var(--text2)">Rajesh Sharma can see: all photos, stage changes, notes</div>
+      </div>
+      <span class="ready-badge ready-yes">🔗 Link Active</span>
+    </div>
+    <div style="background:var(--gray-lite);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--gray);margin-top:4px">
+      <strong>💡 For Architects:</strong> "How is my house coming along?" calls drop to zero. Client sees the latest photo the moment the supervisor posts it.
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK SCREEN -->
+<div class="screen" id="screen-feedback">
+  <div class="screen-title">Collect Feedback · 5 Questions</div>
+  <div id="feedback-form">
+    <div class="q-block">
+      <div class="q-num">Q1 · Pain Point</div>
+      <div class="q-text">Right now, how do you track what's happening on your sites?</div>
+      <div class="q-options">
+        <button class="q-opt" onclick="toggleOpt(this)">WhatsApp groups</button>
+        <button class="q-opt" onclick="toggleOpt(this)">Phone calls</button>
+        <button class="q-opt" onclick="toggleOpt(this)">Physical visits</button>
+        <button class="q-opt" onclick="toggleOpt(this)">Excel / notebook</button>
+        <button class="q-opt" onclick="toggleOpt(this)">Nothing formal</button>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-num">Q2 · Value</div>
+      <div class="q-text">Which feature would save you the most time?</div>
+      <div class="q-options">
+        <button class="q-opt" onclick="toggleOpt(this)">Seeing site stage without calling</button>
+        <button class="q-opt" onclick="toggleOpt(this)">Photo timeline for clients</button>
+        <button class="q-opt" onclick="toggleOpt(this)">Knowing when my materials are needed</button>
+        <button class="q-opt" onclick="toggleOpt(this)">Team accountability / proof of work</button>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-num">Q3 · Friction</div>
+      <div class="q-text">What is your biggest worry about using an app like this?</div>
+      <div class="q-options">
+        <button class="q-opt" onclick="toggleOpt(this)">Supervisors won't use it</button>
+        <button class="q-opt" onclick="toggleOpt(this)">Internet on site is bad</button>
+        <button class="q-opt" onclick="toggleOpt(this)">Too complicated to learn</button>
+        <button class="q-opt" onclick="toggleOpt(this)">Cost</button>
+        <button class="q-opt" onclick="toggleOpt(this)">Data privacy</button>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-num">Q4 · Willingness to Pay</div>
+      <div class="q-text">If BharatBuild saved you 2 hours a week, what would you pay per month?</div>
+      <div class="q-options">
+        <button class="q-opt" onclick="toggleOpt(this)">Nothing — free only</button>
+        <button class="q-opt" onclick="toggleOpt(this)">₹199 / month</button>
+        <button class="q-opt" onclick="toggleOpt(this)">₹499 / month</button>
+        <button class="q-opt" onclick="toggleOpt(this)">₹999 / month</button>
+        <button class="q-opt" onclick="toggleOpt(this)">₹1,999+ / month</button>
+      </div>
+    </div>
+    <div class="q-block">
+      <div class="q-num">Q5 · Recommendation Score</div>
+      <div class="q-text">How likely are you to recommend this to a colleague? (0 = Not at all, 10 = Definitely)</div>
+      <div class="nps-row" id="nps-row">
+        <button class="nps-btn" onclick="selNps(this)">0</button>
+        <button class="nps-btn" onclick="selNps(this)">1</button>
+        <button class="nps-btn" onclick="selNps(this)">2</button>
+        <button class="nps-btn" onclick="selNps(this)">3</button>
+        <button class="nps-btn" onclick="selNps(this)">4</button>
+        <button class="nps-btn" onclick="selNps(this)">5</button>
+        <button class="nps-btn" onclick="selNps(this)">6</button>
+        <button class="nps-btn" onclick="selNps(this)">7</button>
+        <button class="nps-btn" onclick="selNps(this)">8</button>
+        <button class="nps-btn" onclick="selNps(this)">9</button>
+        <button class="nps-btn" onclick="selNps(this)">10</button>
+      </div>
+    </div>
+    <button class="save-btn" onclick="saveFeedback()">Save Feedback &amp; Generate Summary</button>
+  </div>
+  <div class="thankyou" id="thankyou">
+    <i class="ti ti-circle-check" aria-hidden="true"></i>
+    <h3>Feedback saved!</h3>
+    <p id="thankyou-summary" style="margin-top:8px"></p>
+    <button class="save-btn" style="margin-top:20px;max-width:200px;margin-inline:auto" onclick="resetFeedback()">Collect Another</button>
+  </div>
+</div>
+
+<!-- SCRIPT SCREEN -->
+<div class="screen" id="screen-script">
+  <div class="screen-title">15-Minute Demo Script</div>
+
+  <div class="aud-tabs">
+    <button class="aud-tab active" onclick="switchScript('bp')">Bharat Paints</button>
+    <button class="aud-tab" onclick="switchScript('cont')">Contractor</button>
+    <button class="aud-tab" onclick="switchScript('solar')">Solar / Elec</button>
+    <button class="aud-tab" onclick="switchScript('arch')">Architect</button>
+  </div>
+
+  <div class="aud-content active" id="script-bp">
+    <div class="script-block">
+      <div class="script-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:12px"></i> 0:00 – 2:00 · Hook</div>
+      <div class="script-heading">Open with their pain</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"Aapke paas kitne active sites hain abhi? 20? 50? Aur aap kaise jaante hain ki kaunsa site painting ke liye ready hai?"</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"WhatsApp groups mein zyaada time waste hota hai. Main aapko dikhata hoon — agar aapka supervisor site se photo post kare, aur aapko turant pata chale ki Sharma Residence mein primer chaiye — bina call kiye?"</div>
+      <div class="tip-box">💡 Pause here. Let them answer. The more they complain about WhatsApp, the stronger the demo lands.</div>
+    </div>
+    <div class="script-block">
+      <div class="script-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:12px"></i> 2:00 – 6:00 · Demo</div>
+      <div class="script-heading">Show the Sites screen + Vendor View</div>
+      <div class="script-line"><span class="script-cue">SHOW:</span>Click "Sites" tab → point to the summary: "5 active sites, 2 nearing paint stage."</div>
+      <div class="script-line"><span class="script-cue">SHOW:</span>Click "Vendor View" → "Paint Dealer" tab → point to Sharma Residence "Order Now" badge.</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"Yeh dekho — supervisor ne likha 'Sir ji, primer order karo, 20 litres chaiye.' Yeh WhatsApp group mein dab jaata. Yahaan yeh direct aapko dikh raha hai."</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"Aur Verma Villa abhi brickwork mein hai — 6 weeks baad painting. Aap abhi se quote prepare kar sakte ho. Cold call nahi."</div>
+      <div class="cue-box">🎯 Key moment: hand them the phone/laptop. Let them tap through the sites themselves. Ownership = buy-in.</div>
+    </div>
+    <div class="script-block">
+      <div class="script-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:12px"></i> 6:00 – 10:00 · Timeline</div>
+      <div class="script-heading">Show Sharma Residence timeline</div>
+      <div class="script-line"><span class="script-cue">SHOW:</span>Click Sharma Residence → timeline opens with photos and text notes.</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"Har update photo ke saath hai. Supervisor ne khud post kiya — timestamp ke saath. Koi argument nahi."</div>
+    </div>
+    <div class="script-block">
+      <div class="script-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:12px"></i> 10:00 – 13:00 · Feedback</div>
+      <div class="script-heading">Collect structured feedback</div>
+      <div class="script-line"><span class="script-cue">SHOW:</span>Click "Feedback" tab → hand them the device.</div>
+      <div class="script-say" style="font-size:13px;color:var(--text)">SAY: "2 minute mein 5 questions. Aapka honest jawab chahiye — accha ya bura dono useful hai."</div>
+    </div>
+    <div class="script-block">
+      <div class="script-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:12px"></i> 13:00 – 15:00 · Close</div>
+      <div class="script-heading">The ask</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"Hum 7-day pilot kar rahe hain — free mein. Aapke 3-4 supervisors, 5 sites. Bas ek week try karo. Agar koi fayda nahi toh koi charge nahi."</div>
+      <div class="tip-box">💡 Don't mention pricing yet. The pilot is the close. Get a "yes" to the pilot, not to the product.</div>
+    </div>
+  </div>
+
+  <div class="aud-content" id="script-cont">
+    <div class="script-block">
+      <div class="script-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:12px"></i> 0:00 – 2:00 · Hook</div>
+      <div class="script-heading">Open with accountability</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"Client ne phone kiya? 'Kaam chal raha hai ya nahi?' — aapne 5 min liye site supervisor ko call kiya, woh bolta hai theek hai, phir client ko call kiya. Yeh kitni baar hota hai ek din mein?"</div>
+      <div class="tip-box">💡 Contractors are bought by proof of work + client trust, not efficiency.</div>
+    </div>
+    <div class="script-block">
+      <div class="script-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:12px"></i> 2:00 – 8:00 · Demo</div>
+      <div class="script-heading">Show timeline + client view</div>
+      <div class="script-line"><span class="script-cue">SHOW:</span>Open Singh Duplex timeline. Point to photos with timestamps.</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"Aapka supervisor site pe jaata hai, photo kheeichta hai, 10 second mein post karta hai. Client ko automatically dikh jaata hai. Call band."</div>
+      <div class="script-line"><span class="script-cue">SHOW:</span>Vendor View → Architect tab → "Client sees every photo the moment the supervisor posts it."</div>
+      <div class="cue-box">🎯 For contractors: emphasise the proof-of-work angle. "If there's ever a dispute about when you did X, the timeline is your evidence."</div>
+    </div>
+    <div class="script-block">
+      <div class="script-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:12px"></i> 8:00 – 15:00 · Feedback + Close</div>
+      <div class="script-heading">Feedback + Pilot offer</div>
+      <div class="script-line"><span class="script-cue">SHOW:</span>Feedback tab → let them answer.</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"1 week free pilot. Aapke supervisors ko kuch naya seekhna nahi — WhatsApp jaise simple hai. Bas photo click karke post karo."</div>
+    </div>
+  </div>
+
+  <div class="aud-content" id="script-solar">
+    <div class="script-block">
+      <div class="script-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:12px"></i> 0:00 – 3:00 · Hook</div>
+      <div class="script-heading">Open with timing waste</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"Kitni baar hua hai ki aap site pe gaye solar install karne, aur roof slab abhi complete nahi tha? Ya conduit wire nahi tha? Woh trip waste."</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"Main aapko dikhata hoon — aapko site jaane ki zaroorat nahi tab tak jab tak site ready nahi."</div>
+    </div>
+    <div class="script-block">
+      <div class="script-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:12px"></i> 3:00 – 10:00 · Demo</div>
+      <div class="script-heading">Show Vendor View → Solar tab</div>
+      <div class="script-line"><span class="script-cue">SHOW:</span>Click Vendor View → Solar tab → Gupta Commercial "Book Visit" badge.</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"Supervisor ne khud likha — '3-phase ready, solar conduit done.' Aapko call nahi karna pada. App ne bataya."</div>
+      <div class="cue-box">🎯 For solar/electrical vendors: the "just-in-time" angle is gold. They waste money on premature site visits.</div>
+    </div>
+    <div class="script-block">
+      <div class="script-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:12px"></i> 10:00 – 15:00 · Feedback + Close</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"Hum vendor accounts bhi de rahe hain — aapko sirf apne assigned sites dikhenge. Free pilot, 7 days."</div>
+    </div>
+  </div>
+
+  <div class="aud-content" id="script-arch">
+    <div class="script-block">
+      <div class="script-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:12px"></i> 0:00 – 2:00 · Hook</div>
+      <div class="script-heading">Open with client communication pain</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"Aapke clients kitni baar call karte hain — 'Mera ghar kab ready hoga?' 'Abhi kya chal raha hai?' Ek project mein aap daily 30-40 min sirf updates dene mein kharch karte ho."</div>
+    </div>
+    <div class="script-block">
+      <div class="script-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:12px"></i> 2:00 – 10:00 · Demo</div>
+      <div class="script-heading">Show client-facing timeline</div>
+      <div class="script-line"><span class="script-cue">SHOW:</span>Click Sharma Residence timeline → photos + stage progress bar.</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"Rajesh Sharma — your client — opens this link on his phone. He sees every photo, every stage, every note. Live. Without calling you."</div>
+      <div class="script-line"><span class="script-cue">SHOW:</span>Vendor View → Architect tab → "5 projects, each with a visual audit trail."</div>
+      <div class="cue-box">🎯 Architects care about professionalism and portfolio. "This is your project diary. You can share it with future clients as proof of quality."</div>
+    </div>
+    <div class="script-block">
+      <div class="script-time"><i class="ti ti-clock" aria-hidden="true" style="font-size:12px"></i> 10:00 – 15:00 · Close</div>
+      <div class="script-line"><span class="script-say">SAY:</span>"2 projects, 1 week, free. Your clients will see the difference before you even ask them."</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const sites=[
+  {name:'Sharma Residence',addr:'Plot 22, Sector 11, Zirakpur, Punjab',stage:'putty',stageIdx:8,
+   updates:[
+    {type:'stage',who:'System',av:'av-owner',t:'5 days ago',text:'📍 Stage moved to Putty & Primer'},
+    {type:'text',who:'Ravi (Supervisor)',av:'av-super',t:'4 days ago',text:'Putty work started on all 3 bedrooms. 1st coat done. Ready for inspection.'},
+    {type:'img',who:'Ravi (Supervisor)',av:'av-super',t:'4 days ago',text:'',img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&auto=format&fit=crop'},
+    {type:'text',who:'Ravi (Supervisor)',av:'av-super',t:'2 days ago',text:'2nd coat putty complete. Sanding in progress. Will be ready for primer by Friday.'},
+    {type:'text',who:'Ravi (Supervisor)',av:'av-super',t:'1 day ago',text:'Sir ji, primer order karo. Approx 20 litres needed for main hall + 2 bedrooms.'},
+   ]},
+  {name:'Verma Villa',addr:'B-7 Model Town, Patiala Road, Zirakpur',stage:'brickwork',stageIdx:4,
+   updates:[
+    {type:'stage',who:'System',av:'av-owner',t:'18 days ago',text:'📍 Stage moved to Brickwork'},
+    {type:'img',who:'Suresh (Supervisor)',av:'av-super',t:'15 days ago',text:'',img:'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=600&auto=format&fit=crop'},
+    {type:'text',who:'Suresh (Supervisor)',av:'av-super',t:'12 days ago',text:'Ground floor brickwork complete. First floor started. Labour team of 8 on site.'},
+    {type:'text',who:'Suresh (Supervisor)',av:'av-super',t:'3 days ago',text:'First floor lintel casting done. Waiting 7 days for curing before next course.'},
+   ]},
+  {name:'Singh Duplex',addr:'44-C DLF Colony, Chandigarh Road, Zirakpur',stage:'plastering',stageIdx:7,
+   updates:[
+    {type:'stage',who:'System',av:'av-owner',t:'8 days ago',text:'📍 Stage moved to Plastering'},
+    {type:'img',who:'Ajay (Supervisor)',av:'av-super',t:'7 days ago',text:'',img:'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=600&auto=format&fit=crop'},
+    {type:'text',who:'Ajay (Supervisor)',av:'av-super',t:'5 days ago',text:'External plastering started. 40% done. Good progress — weather is favourable.'},
+    {type:'text',who:'Ajay (Supervisor)',av:'av-super',t:'2 days ago',text:'Internal plastering in progress. Kitchen and bathrooms done.'},
+   ]},
+  {name:'Gupta Commercial Plaza',addr:'SCO 14-15, Airport Road, Mohali',stage:'electrical_concealed',stageIdx:6,
+   updates:[
+    {type:'stage',who:'System',av:'av-owner',t:'12 days ago',text:'📍 Stage moved to Electrical Concealed'},
+    {type:'text',who:'Vikram (Supervisor)',av:'av-super',t:'10 days ago',text:'Electrical team started concealed wiring. Conduit pipes being laid. MCB board location finalised.'},
+    {type:'img',who:'Vikram (Supervisor)',av:'av-super',t:'7 days ago',text:'',img:'https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=600&auto=format&fit=crop'},
+    {type:'text',who:'Vikram (Supervisor)',av:'av-super',t:'4 days ago',text:'3-phase supply confirmed. Solar panel conduit pre-wiring done on roof. Ready for solar team.'},
+   ]},
+  {name:'Kaur Farmhouse',addr:'Village Dhakoli, Near IT Park, Zirakpur',stage:'foundation',stageIdx:1,
+   updates:[
+    {type:'stage',who:'System',av:'av-owner',t:'5 days ago',text:'📍 Stage moved to Foundation'},
+    {type:'img',who:'Harjinder (Supervisor)',av:'av-super',t:'4 days ago',text:'',img:'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=600&auto=format&fit=crop'},
+    {type:'text',who:'Harjinder (Supervisor)',av:'av-super',t:'2 days ago',text:'Foundation layout marked. PCC done. Steel reinforcement cutting in progress.'},
+   ]},
+];
+
+const stages=['Excavation','Foundation','Plinth','Waterproof','Brickwork','Plumbing','Electrical','Plastering','Putty/Primer','Painting','Interior','Solar','Finishing'];
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach((t,i)=>{
+    const ids=['sites','vendor','feedback','script'];
+    if(ids[i]===id||id==='timeline')t.classList.toggle('active',ids[i]==='sites');
+    else t.classList.toggle('active',ids[i]===id);
+  });
+}
+
+function showTimeline(idx){
+  const s=sites[idx];
+  document.getElementById('tl-name').textContent=s.name;
+  document.getElementById('tl-addr').textContent=s.addr;
+  const track=document.getElementById('stage-track');
+  track.innerHTML=stages.map((lbl,i)=>{
+    const cls=i<s.stageIdx?'done':i===s.stageIdx?'active':'';
+    const icon=i<s.stageIdx?'ti-check':'';
+    return `<div class="stage-step ${cls}"><div class="stage-dot">${icon?`<i class="ti ${icon}" aria-hidden="true"></i>`:''}</div><div class="stage-label">${lbl}</div></div>`;
+  }).join('');
+  const tlDiv=document.getElementById('tl-updates');
+  tlDiv.innerHTML=s.updates.map(u=>{
+    const initials=u.who.split(' ').map(w=>w[0]).join('').slice(0,2);
+    let content='';
+    if(u.type==='stage'){content=`<span class="stage-pill"><i class="ti ti-flag" aria-hidden="true" style="font-size:13px"></i>${u.text}</span>`;}
+    else if(u.type==='img'){content=`<img class="update-img" src="${u.img}" alt="Site photo" loading="lazy">`;}
+    else{content=`<div class="update-text">${u.text}</div>`;}
+    return `<div class="update-item"><div class="avatar ${u.av}">${initials}</div><div class="update-bubble"><div class="update-meta"><span class="update-who">${u.who}</span><span class="update-time">${u.t}</span></div>${content}</div></div>`;
+  }).join('');
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-timeline').classList.add('active');
+}
+
+function switchAud(id){
+  document.querySelectorAll('.aud-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.aud-content').forEach(c=>c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('aud-'+id).classList.add('active');
+}
+
+function switchScript(id){
+  document.querySelectorAll('.aud-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('[id^="script-"]').forEach(c=>c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('script-'+id).classList.add('active');
+}
+
+function toggleOpt(btn){btn.classList.toggle('sel')}
+function selNps(btn){
+  document.querySelectorAll('.nps-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+function saveFeedback(){
+  const opts=[...document.querySelectorAll('.q-opt.sel')].map(b=>b.textContent);
+  const nps=document.querySelector('.nps-btn.sel');
+  const score=nps?nps.textContent:'not answered';
+  const summary=opts.length?`Selected: ${opts.join(', ')}. NPS: ${score}/10.`:'No options selected.';
+  document.getElementById('thankyou-summary').textContent=summary;
+  document.getElementById('feedback-form').style.display='none';
+  document.getElementById('thankyou').style.display='block';
+  sendPrompt(`BharatBuild demo feedback collected. Summary: ${summary} What patterns should I look for across multiple responses?`);
+}
+
+function resetFeedback(){
+  document.querySelectorAll('.q-opt.sel,.nps-btn.sel').forEach(b=>b.classList.remove('sel'));
+  document.getElementById('feedback-form').style.display='block';
+  document.getElementById('thankyou').style.display='none';
+}
+</script>
